@@ -17,19 +17,49 @@
   iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
   .help{position:fixed;inset:auto 0 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));font:14px system-ui;color:#fff;background:#0009;text-align:center;display:none}
   .help a{color:#ffb347;font-weight:700}
+  .gate{position:fixed;inset:0;display:none;place-items:center;padding:24px;font-family:system-ui,-apple-system,sans-serif;color:#fff;background:radial-gradient(circle at 50% 20%,#2a1d4a,#0c0d18 70%)}
+  .box{width:100%;max-width:340px;text-align:center}
+  .box img{border-radius:18px}
+  .box h1{margin:12px 0 6px;font-size:24px}
+  .box p{margin:0 0 18px;color:#c9c7e0;font-size:14px;line-height:1.7}
+  .box input{width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:1px solid #3a3560;background:#17152b;color:#fff;font-size:16px;text-align:center}
+  .box button{width:100%;margin-top:10px;padding:14px;border:0;border-radius:14px;background:linear-gradient(90deg,#ff5a36,#ffb347);color:#1a0d05;font-size:17px;font-weight:800}
 </style>
 </head>
 <body>
-<!-- 1) الصق رابط تطبيقك من Apps Script (اللي ينتهي بـ exec) بين علامتي التنصيص -->
+<!-- رابط تطبيقك من Apps Script (ينتهي بـ exec). المفتاح ما ينكتب هنا أبدًا -->
 <script>
   const APP_URL = 'https://script.google.com/macros/s/AKfycbymBjRtbd_JQr2BtuwW_p1CF82APjccCY2a7X1Cd3T7hbmN9H5SI9FZYKGS10XoBR7a/exec';
 </script>
 <iframe id="app" title="رحلة 116" allow="geolocation; clipboard-write; web-share"></iframe>
-<div class="help" id="help">ما انفتح التطبيق؟ <a id="direct" href="#" target="_top">افتحه مباشرة مرة وحدة وسجّل دخول Google</a> وبعدها ارجع هنا.</div>
+<form class="gate" id="gate">
+  <div class="box">
+    <img src="icon-192.png" alt="" width="72" height="72">
+    <h1>رحلة 116</h1>
+    <p>الصق مفتاح الدخول (تلقاه في البرنامج: الإعدادات ← 🔑 نسخ المفتاح). يتحفظ في جوالك وما يسألك مرة ثانية.</p>
+    <input id="key" type="password" autocomplete="off" placeholder="المفتاح" dir="ltr" required>
+    <button type="submit">ادخل</button>
+  </div>
+</form>
+<div class="help" id="help">طلع لك «يحتاج مفتاح»؟ <a href="#" id="reset">أدخل المفتاح من جديد</a></div>
 <script>
-  document.getElementById('app').src = APP_URL;
-  document.getElementById('direct').href = APP_URL;
-  setTimeout(() => { document.getElementById('help').style.display = 'block'; setTimeout(() => document.getElementById('help').style.display = 'none', 8000); }, 9000);
+  const KEY_STORE = 'r116key';
+  const $ = id => document.getElementById(id);
+  function getKey() { try { return localStorage.getItem(KEY_STORE) || ''; } catch (e) { return ''; } }
+  function setKey(k) { try { k ? localStorage.setItem(KEY_STORE, k) : localStorage.removeItem(KEY_STORE); } catch (e) {} }
+  // يقبل المفتاح من الرابط مرة وحدة (#key=...) ثم يمسحه من العنوان
+  const m = location.hash.match(/key=([^&]+)/);
+  if (m) { setKey(decodeURIComponent(m[1]).trim()); history.replaceState(null, '', location.pathname); }
+  function start() {
+    const k = getKey();
+    if (!k) { $('gate').style.display = 'grid'; $('app').style.display = 'none'; return; }
+    $('gate').style.display = 'none'; $('app').style.display = 'block';
+    $('app').src = APP_URL + '?app=' + encodeURIComponent(k);
+    setTimeout(() => { $('help').style.display = 'block'; setTimeout(() => $('help').style.display = 'none', 7000); }, 12000);
+  }
+  $('gate').onsubmit = e => { e.preventDefault(); const k = $('key').value.trim(); if (k) { setKey(k); start(); } };
+  $('reset').onclick = e => { e.preventDefault(); setKey(''); $('help').style.display = 'none'; $('app').src = 'about:blank'; start(); };
+  start();
 </script>
 </body>
 </html>
