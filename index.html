@@ -4,17 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>رحلة 116</title>
-<meta name="theme-color" content="#ff5a36">
+<meta name="theme-color" content="#f3f4fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0d18" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="رحلة 116">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-  html,body{margin:0;height:100%;background:#0c0d18;overflow:hidden}
-  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
+  :root{--sab:env(safe-area-inset-bottom)}
+  html,body{margin:0;height:100%;background:#ffffff;overflow:hidden}
+  @media (prefers-color-scheme:dark){html,body{background:#171829}}
+  iframe{position:fixed;top:0;left:0;width:100%;height:calc(100% - env(safe-area-inset-bottom));border:0;display:block}
   .help{position:fixed;inset:auto 0 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));font:14px system-ui;color:#fff;background:#0009;text-align:center;display:none}
   .help a{color:#ffb347;font-weight:700}
   .gate{position:fixed;inset:0;display:none;place-items:center;padding:24px;font-family:system-ui,-apple-system,sans-serif;color:#fff;background:radial-gradient(circle at 50% 20%,#2a1d4a,#0c0d18 70%)}
@@ -57,6 +60,13 @@
     $('app').src = APP_URL + '?app=' + encodeURIComponent(k);
     setTimeout(() => { $('help').style.display = 'block'; setTimeout(() => $('help').style.display = 'none', 7000); }, 12000);
   }
+  // ملء الشاشة بالضبط (الآيفون أحيانًا يحسب الطول غلط من أيقونة الشاشة الرئيسية)
+  function fit() {
+    const sab = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sab')) || 0;
+    const h = Math.max(window.innerHeight, document.documentElement.clientHeight);
+    $('app').style.height = (h - sab) + 'px';
+  }
+  addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 300)); fit();
   $('gate').onsubmit = e => { e.preventDefault(); const k = $('key').value.trim(); if (k) { setKey(k); start(); } };
   $('reset').onclick = e => { e.preventDefault(); setKey(''); $('help').style.display = 'none'; $('app').src = 'about:blank'; start(); };
   start();
