@@ -20,6 +20,12 @@
   iframe{position:fixed;top:0;left:0;width:100%;height:calc(100% - env(safe-area-inset-bottom));border:0;display:block}
   .help{position:fixed;inset:auto 0 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));font:14px system-ui;color:#fff;background:#0009;text-align:center;display:none}
   .help a{color:#ffb347;font-weight:700}
+  .splash{position:fixed;inset:0;z-index:5;display:none;place-items:center;align-content:center;gap:14px;font-family:system-ui,-apple-system,sans-serif;background:#f3f4fa;color:#1a1b2e;transition:opacity .35s}
+  @media (prefers-color-scheme:dark){.splash{background:#0c0d18;color:#fff}}
+  .splash img{border-radius:24px;box-shadow:0 12px 40px rgba(255,90,54,.35);animation:pop 1.4s ease-in-out infinite alternate}
+  .splash b{font-size:22px}
+  .splash i{width:120px;height:4px;border-radius:9px;background:linear-gradient(90deg,#ff5a36,#ffb347,#ff5a36);background-size:200% 100%;animation:ld 1s linear infinite}
+  @keyframes pop{to{transform:scale(1.06)}}@keyframes ld{to{background-position:-200% 0}}
   .gate{position:fixed;inset:0;display:none;place-items:center;padding:24px;font-family:system-ui,-apple-system,sans-serif;color:#fff;background:radial-gradient(circle at 50% 20%,#2a1d4a,#0c0d18 70%)}
   .box{width:100%;max-width:340px;text-align:center}
   .box img{border-radius:18px}
@@ -35,6 +41,7 @@
   const APP_URL = 'https://script.google.com/macros/s/AKfycbymBjRtbd_JQr2BtuwW_p1CF82APjccCY2a7X1Cd3T7hbmN9H5SI9FZYKGS10XoBR7a/exec';
 </script>
 <iframe id="app" title="رحلة 116" allow="geolocation; clipboard-write; web-share"></iframe>
+<div class="splash" id="splash"><img src="icon-192.png" alt="" width="96" height="96"><b>رحلة 116</b><i></i></div>
 <form class="gate" id="gate">
   <div class="box">
     <img src="icon-192.png" alt="" width="72" height="72">
@@ -57,7 +64,9 @@
     const k = getKey();
     if (!k) { $('gate').style.display = 'grid'; $('app').style.display = 'none'; return; }
     $('gate').style.display = 'none'; $('app').style.display = 'block';
+    $('splash').style.display = 'grid'; $('splash').style.opacity = 1;
     $('app').src = APP_URL + '?app=' + encodeURIComponent(k);
+    setTimeout(hideSplash, 20000);
     setTimeout(() => { $('help').style.display = 'block'; setTimeout(() => $('help').style.display = 'none', 7000); }, 12000);
   }
   // ملء الشاشة بالضبط (الآيفون أحيانًا يحسب الطول غلط من أيقونة الشاشة الرئيسية)
@@ -67,6 +76,8 @@
     $('app').style.height = (h - sab) + 'px';
   }
   addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 300)); fit();
+  function hideSplash() { const sp = $('splash'); sp.style.opacity = 0; setTimeout(() => sp.style.display = 'none', 350); }
+  addEventListener('message', e => { if (e.data === 'r116ready') hideSplash(); });
   $('gate').onsubmit = e => { e.preventDefault(); const k = $('key').value.trim(); if (k) { setKey(k); start(); } };
   $('reset').onclick = e => { e.preventDefault(); setKey(''); $('help').style.display = 'none'; $('app').src = 'about:blank'; start(); };
   start();
